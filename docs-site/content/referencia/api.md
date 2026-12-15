@@ -72,7 +72,7 @@ O cookie `SameSite=Lax` é a primeira camada; a validação de origem é a camad
 | Asset (`/docs/assets/...`, `/simulator/...`) | `401` com `UNAUTHENTICATED` | `200` |
 | Cache | `private, no-store` | `private, no-store` |
 
-O redirecionamento preserva o caminho e a query string em `next`; o cliente de login só aceita destinos relativos que começam com `/` e não com `//`.
+O redirecionamento preserva o caminho e a query string em `next`; o cliente de login só aceita destinos relativos que começam com `/`, não com `//` e sem barras invertidas.
 
 ## Resumo dos endpoints
 

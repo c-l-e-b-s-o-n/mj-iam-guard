@@ -17,7 +17,15 @@ const nextParam = new URLSearchParams(window.location.search).get('next');
     // Sem marca customizada: usa padrão de fábrica.
   }
 })();
-const next = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : '/';
+function safeNext(value) {
+  if (!value) return '/';
+  const normalized = String(value)
+    .replaceAll('\\', '/')
+    .replace(/[\u0000-\u001F\u007F]/g, '');
+  return normalized.startsWith('/') && !normalized.startsWith('//') ? normalized : '/';
+}
+
+const next = safeNext(nextParam);
 
 const errorBox = document.getElementById('login-error');
 const credentialsForm = document.getElementById('credentials-form');

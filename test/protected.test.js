@@ -78,4 +78,8 @@ test('loginRedirectUrl preserva o destino e evita URL absoluta', () => {
     loginRedirectUrl('//evil.example/docs'),
     `/login.html?next=${encodeURIComponent('/evil.example/docs')}`,
   );
+  assert.equal(
+    loginRedirectUrl('/\\evil.example/docs'),
+    `/login.html?next=${encodeURIComponent('/evil.example/docs')}`,
+  );
 });

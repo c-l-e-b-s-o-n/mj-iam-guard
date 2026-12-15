@@ -60,7 +60,8 @@ export function wantsHtml(request) {
 
 export function loginRedirectUrl(value) {
   const raw = String(value ?? '/');
-  const absolute = raw.startsWith('/') ? raw : `/${raw}`;
-  const safe = absolute.startsWith('//') ? absolute.slice(1) : absolute;
+  const cleaned = raw.replaceAll('\\', '/').replace(/[\u0000-\u001F\u007F]/g, '');
+  const absolute = cleaned.startsWith('/') ? cleaned : `/${cleaned}`;
+  const safe = `/${absolute.replace(/^\/+/, '')}`;
   return `/login.html?next=${encodeURIComponent(safe)}`;
 }

@@ -15,7 +15,7 @@ O portal de documentação e o simulador não são mais públicos. O servidor re
 | Assets em `/docs/assets/...` e `/simulator/...` | `401 UNAUTHENTICATED` | `200` |
 | Cache | `private, no-store` | `private, no-store` |
 
-Após o login, o usuário retorna ao caminho original. O cliente de login aceita apenas destinos relativos que começam com `/` e não com `//`.
+Após o login, o usuário retorna ao caminho original. O cliente de login aceita apenas destinos relativos que começam com `/`, não com `//` e sem barras invertidas.
 
 ## O que está implementado
 
