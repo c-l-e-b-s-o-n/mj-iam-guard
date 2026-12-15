@@ -7,6 +7,7 @@ backups/
 public/vendor/
 public/fonts/
 public/src/css/tailwind.css
+public/src/css/fonts.css
 public/simulator/simulator.css
 public/docs/
 *.log
