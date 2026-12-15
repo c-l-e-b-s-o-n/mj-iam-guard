@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Acesso à plataforma MJ IAM Guard — certificação e recertificação de acessos de terceiros." />
+  <meta name="theme-color" content="#D71600" />
+  <title>Entrar — MJ IAM Guard</title>
+  <link rel="stylesheet" href="/src/css/tailwind.css" />
+  <link rel="stylesheet" href="/src/css/fonts.css" />
+  <link rel="stylesheet" href="/src/css/styles.css" />
+</head>
+<body class="login-page">
+  <div class="login-grid">
+    <aside class="login-aside">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">&amp;</span>
+        <div class="brand-copy">
+          <div class="brand-name">MJ <span class="brand-suffix">IAM Guard</span></div>
+          <div class="brand-tagline">Third-Party Access Governance</div>
+        </div>
+      </div>
+
+      <div class="login-aside-body">
+        <p class="login-eyebrow">Certificação &amp; Recertificação</p>
+        <h1 class="login-title">
+          Certificação e recertificação de acessos de terceiros com evidência auditável.
+        </h1>
+        <p class="login-copy">
+          Do ticket à revogação: ABAC, TTL, dupla aprovação para privilégios, agente XAI supervisionado e trilha append-only com hash chain.
+        </p>
+
+        <ul class="login-list">
+          <li><span class="login-list-icon"><i data-lucide="lock-keyhole" class="w-3.5 h-3.5"></i></span> Login local com Argon2id + TOTP obrigatório</li>
+          <li><span class="login-list-icon"><i data-lucide="git-branch" class="w-3.5 h-3.5"></i></span> Ciclo de vida completo com estado persistido</li>
+          <li><span class="login-list-icon"><i data-lucide="scale" class="w-3.5 h-3.5"></i></span> Segregação de funções e dupla aprovação</li>
+          <li><span class="login-list-icon"><i data-lucide="file-check-2" class="w-3.5 h-3.5"></i></span> Auditoria imutável com verificação de integridade</li>
+        </ul>
+      </div>
+
+      <div class="login-aside-footer">
+        Versão 2.2.0 • Dados sintéticos • Integrações Jira/Entra/PAM/ERP em dry-run claramente identificadas.
+      </div>
+    </aside>
+
+    <main class="login-main">
+      <div class="login-main-inner">
+        <div class="login-mobile-brand">
+          <span class="brand-mark" aria-hidden="true">&amp;</span>
+          <div class="brand-copy">
+            <div class="brand-name">MJ IAM Guard</div>
+            <div class="brand-tagline">Access Governance</div>
+          </div>
+        </div>
+
+        <div class="login-card">
+          <h2 class="login-card-title">Acessar a plataforma</h2>
+          <p class="login-card-subtitle">Autenticação em duas etapas: senha e código individual.</p>
+
+          <div id="login-error" class="alert alert-danger hidden login-error"></div>
+
+          <form id="credentials-form" method="post" action="/api/auth/login" class="login-form">
+            <div>
+              <label for="login-email" class="field-label">E-mail corporativo</label>
+              <input id="login-email" name="email" type="email" autocomplete="username" required
+                class="input input-lg"
+                placeholder="nome@empresa.com" />
+            </div>
+            <div>
+              <label for="login-password" class="field-label">Senha</label>
+              <div class="relative">
+                <input id="login-password" name="password" type="password" autocomplete="current-password" required minlength="8"
+                  class="input input-lg pr-11"
+                  placeholder="••••••••••••" />
+                <button type="button" id="toggle-password" class="password-toggle" aria-label="Mostrar senha">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" id="login-submit" class="btn btn-primary btn-lg btn-block login-submit">
+              <i data-lucide="log-in" class="w-4 h-4"></i>
+              <span>Continuar</span>
+            </button>
+          </form>
+
+          <form id="mfa-form" method="post" action="/api/auth/login/totp" class="login-form hidden">
+            <p class="login-mfa-account">Conta: <strong id="mfa-email">—</strong></p>
+            <div>
+              <label for="login-token" id="mfa-label" class="field-label">Código TOTP (6 dígitos)</label>
+              <input id="login-token" name="token" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required
+                class="input input-lg mono tracking-[0.35em]"
+                placeholder="000000" />
+              <p class="field-hint" id="mfa-hint">Abra o aplicativo autenticador e informe o código atual.</p>
+            </div>
+
+            <button type="submit" id="login-verify" class="btn btn-primary btn-lg btn-block login-submit">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              <span>Entrar com MFA</span>
+            </button>
+            <div class="login-form-actions">
+              <button type="button" id="login-back" class="link">Voltar</button>
+              <button type="button" id="recovery-toggle" class="link">Usar código de recuperação</button>
+            </div>
+          </form>
+
+          <form id="enroll-form" method="post" action="/api/auth/enroll/verify" class="login-form hidden">
+            <p class="login-mfa-account">Primeiro acesso de <strong id="enroll-email">—</strong></p>
+            <p class="field-hint">
+              Escaneie o QR code com Google Authenticator, Microsoft Authenticator, 1Password ou Bitwarden.
+            </p>
+            <div class="login-enroll-qr">
+              <img id="enroll-qr" alt="QR code do TOTP individual" width="220" height="220" />
+            </div>
+            <div class="login-enroll-secret">
+              <span class="field-label">Segredo manual</span>
+              <code id="enroll-secret" class="mono break-all text-xs">—</code>
+              <button type="button" id="copy-enroll-secret" class="btn btn-ghost btn-xs">Copiar</button>
+            </div>
+            <div>
+              <label for="enroll-token" class="field-label">Código de 6 dígitos do autenticador</label>
+              <input id="enroll-token" name="token" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required
+                class="input input-lg mono tracking-[0.35em]"
+                placeholder="000000" />
+            </div>
+
+            <button type="submit" id="enroll-verify" class="btn btn-primary btn-lg btn-block login-submit">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              <span>Ativar MFA</span>
+            </button>
+            <div class="login-form-actions">
+              <button type="button" id="enroll-back" class="link">Voltar</button>
+            </div>
+          </form>
+
+          <div id="recovery-panel" class="hidden">
+            <div class="alert alert-warning">
+              <strong>Guarde estes códigos de recuperação.</strong>
+              Eles são exibidos uma única vez e substituem o TOTP se você perder o autenticador.
+            </div>
+            <ul id="recovery-codes" class="login-recovery-codes"></ul>
+            <a id="recovery-continue" href="/" class="btn btn-primary btn-lg btn-block login-submit">
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              <span>Continuar para a plataforma</span>
+            </a>
+          </div>
+
+
+        </div>
+
+        <p class="login-footer">
+          Sessão com cookie HttpOnly • CSRF por origem • Rate limit no login
+        </p>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="/vendor/lucide.min.js"></script>
+  <script type="module" src="/src/js/login.js"></script>
+</body>
+</html>

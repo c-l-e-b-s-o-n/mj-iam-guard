@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="theme-color" content="#D71600" />
+  <title>Configurar Autenticador — MJ IAM Guard</title>
+  <link rel="stylesheet" href="/src/css/tailwind.css" />
+  <link rel="stylesheet" href="/src/css/fonts.css" />
+  <link rel="stylesheet" href="/src/css/styles.css" />
+</head>
+<body class="auth-page setup-page">
+  <main class="auth-shell">
+    <div class="auth-brand">
+      <span class="brand-mark" aria-hidden="true">&amp;</span>
+      <div class="brand-copy">
+        <div class="brand-name">MJ <span class="brand-suffix">IAM Guard</span></div>
+        <div class="brand-tagline">Configuração de MFA</div>
+      </div>
+    </div>
+
+    <div id="setup-loading" class="auth-card meta">
+      Validando token de configuração...
+    </div>
+
+    <div id="setup-error" class="auth-card hidden">
+      <h1 class="panel-title">Não foi possível abrir a configuração</h1>
+      <p id="setup-error-message" class="panel-subtitle">Token inválido ou expirado.</p>
+      <a href="/login.html" class="link mt-4 inline-block">Voltar ao login</a>
+    </div>
+
+    <div id="setup-content" class="hidden space-y-4">
+      <div class="auth-card">
+        <h1 class="panel-title">Autenticadores individuais</h1>
+        <p class="panel-subtitle">
+          Cada conta tem um segredo TOTP próprio. Escaneie o QR code apenas da conta que você vai usar.
+        </p>
+        <div class="alert alert-warning mt-4" id="setup-warning"></div>
+      </div>
+
+      <div id="setup-accounts" class="setup-account-grid"></div>
+
+      <a href="/login.html" class="btn btn-primary btn-lg btn-block">
+        Ir para o login
+      </a>
+    </div>
+  </main>
+
+  <script src="/vendor/lucide.min.js"></script>
+  <script type="module" src="/src/js/setup.js"></script>
+</body>
+</html>

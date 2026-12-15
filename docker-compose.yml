@@ -1,0 +1,86 @@
+name: mj-iam-guard
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mjiamguard
+      POSTGRES_USER: mjiamguard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mjiamguard -d mjiamguard"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+
+  app:
+    build:
+      context: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      DATABASE_URL: postgresql://mjiamguard:${POSTGRES_PASSWORD}@db:5432/mjiamguard
+      AUTO_MIGRATE: "true"
+    command: ["sh", "-c", "node server/migrate.js && node server/seed.js && node server/index.js"]
+    ports:
+      # 127.0.0.1 por padrão (seguro para desenvolvimento local).
+      # Em produção no CT 180, APP_BIND_IP=0.0.0.0 e APP_HOST_PORT=3001 expõem
+      # 10.10.10.180:3001 para os CTs/containers de Cloudflare Tunnel na vmbr1.
+      - "${APP_BIND_IP:-127.0.0.1}:${APP_HOST_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    networks: [internal]
+
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      app:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - ./backups:/backups
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        while true; do
+          pg_dump -h db -U mjiamguard -d mjiamguard --no-owner | gzip > /backups/mjiamguard-$$(date +%Y%m%d-%H%M%S).sql.gz;
+          find /backups -type f -mtime +14 -delete;
+          sleep 86400;
+        done
+    networks: [internal]
+
+  # Perfil opcional: docker compose --profile tunnel up -d
+  # Configure o hostname público no dashboard do Cloudflare apontando para http://app:3000
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    profiles: ["tunnel"]
+    command: tunnel --no-autoupdate run --token ${TUNNEL_TOKEN:-}
+    depends_on:
+      app:
+        condition: service_healthy
+    networks: [internal]
+
+volumes:
+  db-data:
+
+networks:
+  internal:
+    driver: bridge
